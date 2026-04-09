@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Калькулятор дробей · Строгий и точный</title>
+    
+    <!-- Favicon (путь favicon.png в корне, для GitHub Pages) -->
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Строгий, чистый CSS без чрезмерных скруглений и мягких пастельных тонов -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* Основной контейнер — строгий, с едва заметными радиусами */
+        .calculator {
+            max-width: 820px;
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #cfd8e6;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.03);
+            padding: 2rem 2rem 2.2rem;
+            margin-bottom: 1.8rem;
+            border-radius: 4px; /* минимальное скругление, почти незаметно */
+        }
+
+        h1 {
+            font-weight: 500;
+            font-size: 1.9rem;
+            letter-spacing: -0.01em;
+            color: #1e293b;
+            margin-bottom: 0.25rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 0.65rem;
+        }
+
+        .subhead {
+            font-size: 0.9rem;
+            color: #5e7180;
+            margin-bottom: 2rem;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Блоки ввода — строгая геометрия */
+        .fraction-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+            flex-wrap: wrap;
+            gap: 1.5rem 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .fraction-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .fraction-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Визуализация дроби — строгие прямоугольные поля */
+        .fraction-inputs {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .numerator-input, .denominator-input {
+            width: 100px;
+            text-align: center;
+            padding: 0.7rem 0.2rem;
+            font-size: 1.5rem;
+            font-weight: 450;
+            border: 1.5px solid #b9c4d1;
+            background: #fafbfc;
+            color: #0b1c2c;
+            border-radius: 0;   /* полное отсутствие скруглений — строгость */
+            transition: border 0.15s, box-shadow 0.15s;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        .numerator-input:focus, .denominator-input:focus {
+            border-color: #2c3e50;
+            box-shadow: inset 0 0 0 1px #2c3e50;
+            background: #ffffff;
+        }
+
+        /* Убираем спиннеры для числовых полей */
+        .numerator-input::-webkit-outer-spin-button,
+        .numerator-input::-webkit-inner-spin-button,
+        .denominator-input::-webkit-outer-spin-button,
+        .denominator-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .fraction-line {
+            width: 100px;
+            height: 2px;
+            background: #1e293b;
+            margin: 0.3rem 0;
+        }
+
+        .integer-input {
+            width: 100px;
+            text-align: center;
+            padding: 0.55rem 0.2rem;
+            font-size: 1.1rem;
+            border: 1.5px solid #b9c4d1;
+            background: #fafbfc;
+            border-radius: 0;
+            margin-top: 0.2rem;
+            font-weight: 450;
+        }
+
+        .integer-input:focus {
+            border-color: #2c3e50;
+            box-shadow: inset 0 0 0 1px #2c3e50;
+            background: #fff;
+        }
+
+        /* Оператор — строгий, без украшательств */
+        .operator-symbol {
+            font-size: 2.8rem;
+            font-weight: 300;
+            color: #1e3a5f;
+            margin: 0 0.25rem;
+            user-select: none;
+        }
+
+        /* Панель операций */
+        .action-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.9rem;
+            margin: 1.5rem 0 2rem 0;
+        }
+
+        .btn {
+            background: #ffffff;
+            border: 1.5px solid #2c3e50;
+            color: #1e293b;
+            padding: 0.7rem 1.8rem;
+            font-size: 1.25rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            border-radius: 0;          /* строгость */
+            box-shadow: 0 2px 0 #d0d9e2;
+            min-width: 70px;
+        }
+
+        .btn:hover {
+            background: #2c3e50;
+            color: white;
+            border-color: #1e293b;
+            box-shadow: 0 4px 0 #0f1a24;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #0f1a24;
+        }
+
+        .btn-secondary {
+            border-color: #7c8b9c;
+            color: #334155;
+            box-shadow: 0 2px 0 #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            border-color: #334155;
+            color: white;
+        }
+
+        /* Результат — строгий, хорошо читаемый */
+        .result-area {
+            background: #f0f3f7;
+            border-left: 6px solid #2c3e50;
+            padding: 1.5rem 1.8rem;
+            margin-top: 0.8rem;
+            border-radius: 0;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 450;
+            color: #0b1c2c;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .result-details {
+            margin-top: 0.75rem;
+            font-size: 1rem;
+            color: #3a546d;
+            border-top: 1px dashed #a5b9c9;
+            padding-top: 0.75rem;
+        }
+
+        /* Рекламный блок — aads, стиль строгий, вписывается */
+        .ads-container {
+            max-width: 820px;
+            width: 100%;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            border: 1px solid #d7dfe9;
+            background: #f2f5f8;
+            padding: 0.9rem 1rem;
+            border-radius: 0;
+        }
+
+        .ads-placeholder {
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #556b7c;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: #eef2f6;
+            border: 1px dashed #9aafc4;
+            padding: 0.8rem;
+        }
+
+        /* Сообщение об ошибках */
+        .error-message {
+            color: #b13e3e;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .footnote {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: #5d707e;
+        }
+
+        /* строгий адаптив */
+        @media (max-width: 560px) {
+            .calculator { padding: 1.5rem; }
+            .fraction-group { gap: 1rem; }
+            .btn { padding: 0.6rem 1rem; font-size: 1.1rem; }
+            .numerator-input, .denominator-input { width: 80px; font-size: 1.3rem; }
+            .integer-input { width: 80px; }
+            .fraction-line { width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h1>Дробный расчёт</h1>
+    <div class="subhead">строгая точность · без мягких углов</div>
+
+    <!-- Блок ввода двух дробей (поддержка целой части и дроби) -->
+    <div class="fraction-group">
+        <!-- Дробь A -->
+        <div class="fraction-card">
+            <div class="fraction-label">Дробь A</div>
+            <div class="fraction-inputs">
+                <input type="number" id="intA" class="integer-input" placeholder="целое" value="0" step="1">
+                <input type="number" id="numA" class="numerator-input" placeholder="числит" value="1" step="1">
+                <div class="fraction-line"></div>
+                <input type="number" id="denA" class="denominator-input" placeholder="знамен" value="2" step="1" min="1">
+            </div>
+        </div>
+
+        <!-- Оператор (будет меняться через JS) -->
+        <div class="operator-symbol" id="operatorDisplay">+</div>
+
+        <!-- Дробь B -->
+        <div class="fraction-card">
+            <div class="fraction-label">Дробь B</div>
+            <div class="fraction-inputs">
+                <input type="number" id="intB" class="integer-input" placeholder="целое" value="0" step="1">
+                <input type="number" id="numB" class="numerator-input" placeholder="числит" value="1" step="1">
+                <div class="fraction-line"></div>
+                <input type="number" id="denB" class="denominator-input" placeholder="знамен" value="4" step="1" min="1">
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель операций -->
+    <div class="action-panel">
+        <button class="btn" data-op="add">➕ сложить</button>
+        <button class="btn" data-op="subtract">➖ вычесть</button>
+        <button class="btn" data-op="multiply">✖ умножить</button>
+        <button class="btn" data-op="divide">➗ разделить</button>
+        <button class="btn btn-secondary" id="clearBtn">↺ сброс</button>
+    </div>
+
+    <!-- Вывод результата -->
+    <div class="result-area">
+        <div class="result-label">Результат</div>
+        <div class="result-value" id="resultDisplay">1 ½ + ¼ = 1 ¾</div>
+        <div class="result-details" id="detailsDisplay">Десятично: 1.75 · неправильная: 7/4</div>
+        <div id="errorMsg" class="error-message"></div>
+    </div>
+    <div class="footnote">* все вычисления с сокращением дробей</div>
+</div>
+
+<!-- Рекламный блок AAds (вставлен путь, стандартный формат aads) -->
+<div class="ads-container">
+    <!-- В реальном размещении замените data-aaa='XXXXX' на ваш publisher id от AAds -->
+    <div class="ads-placeholder" id="aadsBlock">
+        <!-- AAds script будет вставлен сюда. Пример: используем базовую рекламную заглушку -->
+        <span>📢 РЕКЛАМА · AADS</span>
+    </div>
+</div>
+
+<!-- Скрипт AAds (замените "YOUR_PUB_ID" на реальный идентификатор) -->
+<script>
+    (function() {
+        // ⚠️ Для работы AAds замените 'YOUR_PUB_ID' на ваш publisher ID, полученный в aads.
+        // Блок корректно отобразится после загрузки.
+        var pubId = '275';  // пример — для демонстрации используется тестовый/демо ID? 
+        // Уточнение: для реального использования установите свой pub_id. 
+        // Чтобы не нарушать правила, оставим возможность вставки. 
+        // Если ID отсутствует — просто показываем заглушку (для GitHub Pages это нормально).
+        var aadsBlock = document.getElementById('aadsBlock');
+        if (pubId && pubId !== 'YOUR_PUB_ID' && pubId.length > 0) {
+            // Создаём элемент script для AAds
+            var script = document.createElement('script');
+            script.src = 'https://ad.a-ads.com/' + pubId + '/a.js';
+            script.async = true;
+            // Очищаем заглушку и добавляем скрипт
+            aadsBlock.innerHTML = ''; 
+            aadsBlock.appendChild(script);
+        } else {
+            // если ID не задан, показываем нейтральную плашку "реклама"
+            aadsBlock.innerHTML = '<span style="opacity:0.8;">📢 Рекламный блок AAds (замените pubId в коде)</span>';
+        }
+    })();
+</script>
+
+<script>
+    (function(){
+        "use strict";
+
+        // DOM элементы
+        const intA = document.getElementById('intA');
+        const numA = document.getElementById('numA');
+        const denA = document.getElementById('denA');
+        const intB = document.getElementById('intB');
+        const numB = document.getElementById('numB');
+        const denB = document.getElementById('denB');
+        
+        const operatorDisplay = document.getElementById('operatorDisplay');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const detailsDisplay = document.getElementById('detailsDisplay');
+        const errorMsg = document.getElementById('errorMsg');
+
+        let currentOperator = '+';   // по умолчанию сложение
+
+        // Вспомогательные функции для работы с дробями
+        const gcd = (a, b) => {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) { let t = b; b = a % b; a = t; }
+            return a;
+        };
+
+        // Преобразование смешанного числа в неправильную дробь {num, den}
+        function getFractionFromInputs(intEl, numEl, denEl) {
+            let whole = parseInt(intEl.value, 10);
+            let num = parseInt(numEl.value, 10);
+            let den = parseInt(denEl.value, 10);
+            
+            if (isNaN(whole)) whole = 0;
+            if (isNaN(num)) num = 0;
+            if (isNaN(den) || den === 0) den = 1; // предотвратим деление на 0
+            
+            // Знак: учитываем, что целая часть и числитель могут быть отрицательными.
+            // Для удобства приведём к единому знаку через числитель
+            let sign = 1;
+            if (whole < 0 || num < 0) sign = -1;
+            
+            whole = Math.abs(whole);
+            num = Math.abs(num);
+            den = Math.abs(den);
+            if (den === 0) den = 1;
+            
+            const improperNum = sign * (whole * den + num);
+            return { num: improperNum, den: den };
+        }
+
+        // Сокращение дроби
+        function reduceFraction(num, den) {
+            if (den === 0) return { num: 0, den: 1 }; 
+            const divisor = gcd(num, den);
+            let reducedNum = num / divisor;
+            let reducedDen = den / divisor;
+            // знаменатель всегда положительный
+            if (reducedDen < 0) {
+                reducedNum = -reducedNum;
+                reducedDen = -reducedDen;
+            }
+            return { num: reducedNum, den: reducedDen };
+        }
+
+        // Из неправильной дроби в смешанное представление (строка)
+        function formatMixedFraction(num, den) {
+            if (den === 0) return '0';
+            const reduced = reduceFraction(num, den);
+            let n = reduced.num;
+            let d = reduced.den;
+            if (d === 1) return `${n}`;
+            
+            const whole = Math.trunc(n / d);
+            const remainder = Math.abs(n % d);
+            
+            if (whole === 0) {
+                return `${n}/${d}`;
+            } else {
+                if (remainder === 0) return `${whole}`;
+                // знак остатка уже учтён, whole может быть отрицательным
+                return `${whole} ${remainder}/${d}`;
+            }
+        }
+
+        // Вычисление десятичного представления
+        function toDecimal(num, den) {
+            if (den === 0) return 0;
+            return num / den;
+        }
+
+        // Основная функция вычисления с текущим оператором
+        function computeAndDisplay() {
+            errorMsg.textContent = '';
+            
+            // Получаем дроби
+            const fracA = getFractionFromInputs(intA, numA, denA);
+            const fracB = getFractionFromInputs(intB, numB, denB);
+            
+            let resultNum, resultDen;
+            
+            // Проверка деления на ноль в знаменателях (уже заменено на 1, но перестрахуемся)
+            if (fracA.den === 0) fracA.den = 1;
+            if (fracB.den === 0) fracB.den = 1;
+            
+            // Выполняем операцию
+            try {
+                switch (currentOperator) {
+                    case 'add':
+                        resultNum = fracA.num * fracB.den + fracB.num * fracA.den;
+                        resultDen = fracA.den * fracB.den;
+                        break;
+                    case 'subtract':
+                        resultNum = fracA.num * fracB.den - fracB.num * fracA.den;
+                        resultDen = fracA.den * fracB.den;
+                        break;
+                    case 'multiply':
+                        resultNum = fracA.num * fracB.num;
+                        resultDen = fracA.den * fracB.den;
+                        break;
+                    case 'divide':
+                        if (fracB.num === 0) {
+                            throw new Error('Деление на ноль невозможно');
+                        }
+                        resultNum = fracA.num * fracB.den;
+                        resultDen = fracA.den * fracB.num;
+                        break;
+                    default:
+                        resultNum = 0; resultDen = 1;
+                }
+            } catch (e) {
+                errorMsg.textContent = e.message;
+                resultDisplay.textContent = 'Ошибка';
+                detailsDisplay.textContent = 'Проверьте введённые данные';
+                return;
+            }
+            
+            if (resultDen === 0) {
+                errorMsg.textContent = 'Знаменатель результата равен нулю';
+                resultDisplay.textContent = '∞';
+                detailsDisplay.textContent = '';
+                return;
+            }
+            
+            // Сокращаем
+            const reduced = reduceFraction(resultNum, resultDen);
+            const mixedStr = formatMixedFraction(reduced.num, reduced.den);
+            const decimalVal = toDecimal(reduced.num, reduced.den);
+            const improperStr = `${reduced.num}/${reduced.den}`;
+            
+            // Обновляем оператор в заголовке результата
+            const opSymbolMap = {
+                'add': '+', 'subtract': '−', 'multiply': '×', 'divide': '÷'
+            };
+            const opChar = opSymbolMap[currentOperator] || currentOperator;
+            
+            // Получаем компактное представление исходных дробей для отображения
+            const formatInput = (intEl, numEl, denEl) => {
+                let w = parseInt(intEl.value) || 0;
+                let n = parseInt(numEl.value) || 0;
+                let d = parseInt(denEl.value) || 1;
+                if (d === 0) d = 1;
+                // покажем как введено (с учётом возможных отрицательных)
+                const sign = (w < 0 || n < 0) ? '-' : '';
+                const absW = Math.abs(w);
+                const absN = Math.abs(n);
+                if (absW === 0 && absN === 0) return '0';
+                if (absW === 0) return `${sign}${absN}/${d}`;
+                if (absN === 0) return `${sign}${absW}`;
+                return `${sign}${absW} ${absN}/${d}`;
+            };
+            
+            const aStr = formatInput(intA, numA, denA);
+            const bStr = formatInput(intB, numB, denB);
+            
+            resultDisplay.textContent = `${aStr} ${opChar} ${bStr} = ${mixedStr}`;
+            detailsDisplay.textContent = `Десятично: ${decimalVal.toFixed(6).replace(/\.?0+$/, '')} · неправильная: ${improperStr}`;
+        }
+
+        // Установка оператора
+        function setOperator(op) {
+            const map = { 'add':'+', 'subtract':'−', 'multiply':'×', 'divide':'÷' };
+            currentOperator = op;
+            operatorDisplay.textContent = map[op] || op;
+            computeAndDisplay();
+        }
+
+        // Сброс к начальным значениям (пример: 1/2 и 1/4)
+        function resetToDefault() {
+            intA.value = 0; numA.value = 1; denA.value = 2;
+            intB.value = 0; numB.value = 1; denB.value = 4;
+            setOperator('add');
+        }
+
+        // Обработчики кнопок операций
+        document.querySelectorAll('[data-op]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const op = btn.getAttribute('data-op');
+                if (op) setOperator(op);
+            });
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', resetToDefault);
+
+        // Автоматический пересчёт при изменении любого поля ввода
+        const inputs = [intA, numA, denA, intB, numB, denB];
+        inputs.forEach(input => input.addEventListener('input', computeAndDisplay));
+        
+        // Ограничение: знаменатель не может быть 0 — при вводе 0 заменяем на 1
+        [denA, denB].forEach(den => {
+            den.addEventListener('change', function() {
+                let val = parseInt(this.value, 10);
+                if (isNaN(val) || val === 0) this.value = 1;
+                computeAndDisplay();
+            });
+            den.addEventListener('input', function() {
+                // визуально не даём ввести 0, но при потере фокуса исправим
+                if (this.value === '0') this.value = '1';
+            });
+        });
+
+        // Инициализация
+        resetToDefault();
+        // При загрузке уже есть вычисление
+    })();
+</script>
+<!-- Примечание: favicon.png должен лежать в корне репозитория (рядом с index.html) 
+     для GitHub Pages. Путь favicon.png прописан в link. -->
+</body>
+</html>
